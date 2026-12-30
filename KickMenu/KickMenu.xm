@@ -137,7 +137,9 @@ static NSArray *KMPlayers(void) {
         exc = NULL;
         void *idb = pInvoke(mID, p, NULL, &exc);
         int pid = (!exc && idb) ? *(int *)((char *)idb + 0x10) : 0;
-        [out addObject:@{ @"p": [NSValue valueWithPointer:p], @"label": [@[[NSString stringWithFormat:@"#%d  ", pid] stringByAppendingString:nm.length ? nm : [NSString stringWithFormat:@"Player %d", pid]]] }];
+        NSString *displayName = nm.length ? nm : [NSString stringWithFormat:@"Player %d", pid];
+        NSString *label = [[NSString stringWithFormat:@"#%d  ", pid] stringByAppendingString:displayName];
+        [out addObject:@{ @"p": [NSValue valueWithPointer:p], @"label": label }];
     }
     return out;
 }
@@ -170,12 +172,18 @@ static NSArray *KMPlayers(void) {
     self.toggle.layer.cornerRadius = 10; self.toggle.tintColor = UIColor.whiteColor;
     [self.toggle addTarget:self action:@selector(flip) forControlEvents:UIControlEventTouchUpInside];
     self.panel = [[UIView alloc] initWithFrame:CGRectMake(180, 120, 260, 0)];
-    [w addSubview:self.panel]; [w addSubview:self.toggle];\n    self.threeFingerTap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(threeFingerToggle:)];\n    self.threeFingerTap.numberOfTouchesRequired = 3; self.threeFingerTap.numberOfTapsRequired = 1;\n    self.threeFingerTap.cancelsTouchesInView = NO; self.threeFingerTap.delaysTouchesBegan = NO;\n    self.threeFingerTap.delegate = self; [w addGestureRecognizer:self.threeFingerTap];
+    [w addSubview:self.panel]; [w addSubview:self.toggle];
+    self.threeFingerTap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(threeFingerToggle:)];
+    self.threeFingerTap.numberOfTouchesRequired = 3; self.threeFingerTap.numberOfTapsRequired = 1;
+    self.threeFingerTap.cancelsTouchesInView = NO; self.threeFingerTap.delaysTouchesBegan = NO;
+    self.threeFingerTap.delegate = self; [w addGestureRecognizer:self.threeFingerTap];
     [NSTimer scheduledTimerWithTimeInterval:1.0 target:self selector:@selector(tick) userInfo:nil repeats:YES];
     [self tick];
 }
 
-- (void)flip { self.open = !self.open; [self tick]; }\n- (void)threeFingerToggle:(UITapGestureRecognizer *)gesture { if (gesture.state == UIGestureRecognizerStateRecognized) [self flip]; }\n- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer { return YES; }
+- (void)flip { self.open = !self.open; [self tick]; }
+- (void)threeFingerToggle:(UITapGestureRecognizer *)gesture { if (gesture.state == UIGestureRecognizerStateRecognized) [self flip]; }
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)otherGestureRecognizer { return YES; }
 
 - (void)tick {
     BOOL ready = KMResolve(); BOOL inRoom = ready && KMInRoom(); BOOL master = inRoom && KMMaster();
