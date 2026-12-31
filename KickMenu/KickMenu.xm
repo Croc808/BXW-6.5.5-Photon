@@ -120,6 +120,13 @@ static NSString *KMCustomName(void *player) {
     return nil;
 }
 
+static BOOL KMMaster(void) {
+    if (!mMaster) return NO;
+    void *exc = NULL;
+    void *r = pInvoke(mMaster, NULL, NULL, &exc);
+    return (!exc && r && *(char *)((char *)r + 0x10) != 0);
+}
+
 static BOOL KMInRoom(void) {
     void *exc = NULL; void *r = pInvoke(mInRoom, NULL, NULL, &exc); return (!exc && r && *(char *)((char *)r + 0x10) != 0);
 }
@@ -147,6 +154,7 @@ static NSArray *KMPlayers(void) {
 @interface KickMenuUI : NSObject <UIGestureRecognizerDelegate>
 @property (nonatomic, strong) UIButton *toggle;
 @property (nonatomic, strong) UIView *panel;
+@property (nonatomic, strong) UITapGestureRecognizer *threeFingerTap;
 @property (nonatomic, strong) NSMutableDictionary<NSNumber *, NSValue *> *targets;
 @property (nonatomic) BOOL open;
 + (instancetype)shared;
